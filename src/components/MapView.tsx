@@ -4,7 +4,8 @@ import L from 'leaflet';
 import type { LatLng, Route, SafetyFeature, SafetyScore } from '../types';
 import { SafetyMarkers } from './SafetyMarkers';
 
-const MODA_CENTER: LatLng = [40.9826, 29.0265];
+// Erenköy, Kadıköy - pilot bölge merkezi (Erenköy meydanı civarı)
+const ERENKOY_CENTER: LatLng = [40.969, 29.079];
 const INITIAL_ZOOM = 16;
 
 const startIcon = L.divIcon({
@@ -120,7 +121,7 @@ export function MapView({
 
   return (
     <MapContainer
-      center={MODA_CENTER}
+      center={ERENKOY_CENTER}
       zoom={INITIAL_ZOOM}
       style={{ height: '100%', width: '100%' }}
     >
