@@ -14,9 +14,9 @@ type RouteCardProps = {
 const RANK_COLOR = ['#22c55e', '#eab308', '#ef4444'];
 
 const LABEL_TEXT: Record<SafetyScore['label'], string> = {
-  safe:   'Güvenli ✓',
+  safe:   'En güvenli ✓',
   medium: 'Orta',
-  risky:  'Riskli ⚠',
+  risky:  'En az güvenli ⚠',
 };
 
 export function RouteCard({
@@ -57,9 +57,9 @@ export function RouteCard({
       </div>
 
       <div style={{ marginTop: 10, fontSize: 28, fontWeight: 700, color }}>
-        {score.totalScore.toFixed(1)}
+        {score.scorePerKm.toFixed(1)}
         <span style={{ fontSize: 12, fontWeight: 400, color: '#6b7280', marginLeft: 6 }}>
-          puan · {LABEL_TEXT[score.label]}
+          puan/km · {LABEL_TEXT[score.label]}
         </span>
       </div>
 

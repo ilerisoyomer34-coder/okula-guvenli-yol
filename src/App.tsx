@@ -5,7 +5,7 @@ import { RouteCard } from './components/RouteCard';
 import { RouteSteps } from './components/RouteSteps';
 import { fetchAlternativeRoutes } from './services/routing';
 import { fetchSafetyFeatures } from './services/overpass';
-import { calculateSafetyScore } from './lib/scoring';
+import { calculateSafetyScore, assignRelativeLabels } from './lib/scoring';
 import { generateRouteSteps } from './lib/steps';
 import { pointAtProgress } from './lib/walker';
 
@@ -43,9 +43,11 @@ function App() {
       setRoutes(rs);
       const f = await fetchSafetyFeatures(rs);
       setFeatures(f);
-      const sc = rs.map(r => calculateSafetyScore(r, f));
+      const rawScores = rs.map(r => calculateSafetyScore(r, f));
+      const sc = assignRelativeLabels(rawScores);
       setScores(sc);
-      const best = [...sc].sort((a, b) => b.totalScore - a.totalScore)[0];
+      // En yüksek scorePerKm'li rotayı otomatik seç - distance-fair karşılaştırma
+      const best = [...sc].sort((a, b) => b.scorePerKm - a.scorePerKm)[0];
       setSelectedRouteId(best?.routeId ?? null);
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
@@ -74,8 +76,8 @@ function App() {
   // Skora göre sıralı rotalar
   const rankedRoutes = useMemo(() => {
     return [...routes].sort((a, b) => {
-      const sa = scores.find(s => s.routeId === a.id)?.totalScore ?? 0;
-      const sb = scores.find(s => s.routeId === b.id)?.totalScore ?? 0;
+      const sa = scores.find(s => s.routeId === a.id)?.scorePerKm ?? 0;
+      const sb = scores.find(s => s.routeId === b.id)?.scorePerKm ?? 0;
       return sb - sa;
     });
   }, [routes, scores]);

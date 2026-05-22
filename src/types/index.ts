@@ -24,9 +24,10 @@ export type SafetyFeature =
 // Skor sonucu - her rota için ayrı hesaplanır
 export type SafetyScore = {
   routeId: string;
-  totalScore: number;          // Ağırlıklı toplam
+  totalScore: number;          // Ağırlıklı ham puan
+  scorePerKm: number;          // Kilometre başına puan - rotalar arası fair karşılaştırma
   crossingsNear: number;       // Rotaya yakın geçit sayısı
   signalsNear: number;         // Rotaya yakın ışık sayısı
   sidewalkRatio: number;       // 0-1 arası: rota boyunca kaldırım kapsamı
-  label: 'safe' | 'medium' | 'risky'; // Etikete dönüşür - kullanıcı belirleyecek
+  label: 'safe' | 'medium' | 'risky'; // 3 rotanın kendi içinde sıralamasından gelir
 };

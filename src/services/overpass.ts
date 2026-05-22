@@ -38,13 +38,21 @@ export async function fetchSafetyFeatures(routes: Route[]): Promise<SafetyFeatur
 
   // Tek Overpass sorgusu - 3 farklı tag türünü birleştirerek alır
   // out body geometry; -> way'ler için tam geometriyi getirir
+  // Genişletilmiş sorgu - Türkiye'de OSM yaya altyapısı tag çeşitliliğini yakalar
   const query = `
     [out:json][timeout:25];
     (
       node["highway"="crossing"](${bbox});
+      node["crossing"~"marked|zebra|traffic_signals|uncontrolled"](${bbox});
       node["highway"="traffic_signals"](${bbox});
       way["highway"="footway"](${bbox});
+      way["highway"="pedestrian"](${bbox});
+      way["footway"="sidewalk"](${bbox});
+      way["highway"="path"]["foot"!="no"](${bbox});
       way["sidewalk"~"yes|both|left|right|separate"](${bbox});
+      way["sidewalk:left"~"yes|separate"](${bbox});
+      way["sidewalk:right"~"yes|separate"](${bbox});
+      way["sidewalk:both"~"yes|separate"](${bbox});
     );
     out geom;
   `;
@@ -62,11 +70,28 @@ export async function fetchSafetyFeatures(routes: Route[]): Promise<SafetyFeatur
   const data = (await response.json()) as OverpassResponse;
   const features: SafetyFeature[] = [];
 
+  // Aynı node'un iki farklı tag yüzünden iki kez sayılmasını önle
+  const seenNodes = new Set<number>();
+
   for (const el of data.elements) {
-    if (el.type === 'node' && el.tags?.highway === 'crossing') {
-      features.push({ kind: 'crossing', id: el.id, position: [el.lat, el.lon] });
-    } else if (el.type === 'node' && el.tags?.highway === 'traffic_signals') {
-      features.push({ kind: 'traffic_signals', id: el.id, position: [el.lat, el.lon] });
+    if (el.type === 'node') {
+      if (seenNodes.has(el.id)) continue;
+      const tags = el.tags ?? {};
+      const isCrossing =
+        tags.highway === 'crossing' ||
+        tags.crossing === 'marked' ||
+        tags.crossing === 'zebra' ||
+        tags.crossing === 'uncontrolled';
+      const isSignal =
+        tags.highway === 'traffic_signals' || tags.crossing === 'traffic_signals';
+
+      if (isSignal) {
+        features.push({ kind: 'traffic_signals', id: el.id, position: [el.lat, el.lon] });
+        seenNodes.add(el.id);
+      } else if (isCrossing) {
+        features.push({ kind: 'crossing', id: el.id, position: [el.lat, el.lon] });
+        seenNodes.add(el.id);
+      }
     } else if (el.type === 'way' && el.geometry) {
       features.push({
         kind: 'sidewalk_segment',

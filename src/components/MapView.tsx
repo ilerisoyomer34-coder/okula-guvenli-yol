@@ -97,8 +97,8 @@ export function MapView({
   // Rotaları skora göre sıralı tut - useMemo ile referans stable
   const rankedRoutes = useMemo(() => {
     return [...routes].sort((a, b) => {
-      const sa = scores.find(s => s.routeId === a.id)?.totalScore ?? 0;
-      const sb = scores.find(s => s.routeId === b.id)?.totalScore ?? 0;
+      const sa = scores.find(s => s.routeId === a.id)?.scorePerKm ?? 0;
+      const sb = scores.find(s => s.routeId === b.id)?.scorePerKm ?? 0;
       return sb - sa;
     });
   }, [routes, scores]);
